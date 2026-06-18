@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<h3>Tambah Buku</h3>
+
+<form method="POST">
+    {% csrf_token %}
+
+    <input type="text" name="judul" placeholder="Judul" class="form-control mb-2" required>
+    <input type="text" name="pengarang" placeholder="Pengarang" class="form-control mb-2" required>
+
+    <select name="kategori" class="form-control mb-2">
+        <option>Novel</option>
+        <option>Sejarah</option>
+        <option>Pendidikan</option>
+    </select>
+
+    <input type="text" name="penerbit" placeholder="Penerbit" class="form-control mb-2">
+    <input type="number" name="tahun" placeholder="Tahun" class="form-control mb-2">
+
+    <select name="rak" class="form-control mb-2">
+        <option>Rak A-01</option>
+        <option>Rak A-02</option>
+        <option>Rak A-03</option>
+    </select>
+
+    <input type="number" name="stok" placeholder="Stok" class="form-control mb-2">
+    <textarea name="deskripsi" class="form-control mb-2" placeholder="Deskripsi"></textarea>
+
+    <button class="btn btn-success">Simpan</button>
+</form>
+
+{% endblock %}

@@ -1,0 +1,139 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<h2 class="mb-4"> Data Peminjaman</h2>
+
+<div class="d-flex justify-content-between mb-4">
+    <a href="{% url 'peminjaman_create' %}" class="btn btn-detail">
+        + Tambah Peminjaman
+    </a>
+
+    <div class="d-flex gap-2">
+        <input type="text" id="searchPinjam" 
+               class="form-control" 
+               placeholder="Cari nama...">
+
+        <select id="filterStatus" class="form-control">
+            <option value="">Semua</option>
+            <option value="Dipinjam">Dipinjam</option>
+            <option value="Dikembalikan">Dikembalikan</option>
+            <option value="Terlambat">Terlambat</option>
+        </select>
+    </div>
+</div>
+
+<div class="card-neon p-4">
+    <table class="table-neon w-100" id="pinjamTable">
+        <thead>
+            <tr>
+                <th>Nama</th>
+                <th>Buku</th>
+                <th>Tgl Pinjam</th>
+                <th>Jatuh Tempo</th>
+                <th>Status</th>
+                <th>Aksi</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for d in data %}
+            <tr>
+                <td>{{ d.1 }}</td>
+                <td>{{ d.2 }}</td>
+                <td>{{ d.3 }}</td>
+                <td>{{ d.4 }}</td>
+                <td>
+                    {% if d.5 == "Dipinjam" %}
+                        <span class="badge badge-active">Dipinjam</span>
+                    {% elif d.5 == "Dikembalikan" %}
+                        <span class="badge badge-active">Dikembalikan</span>
+                    {% elif d.5 == "Terlambat" %}
+                        <span class="badge badge-nonaktif">Terlambat</span>
+                    {% endif %}
+                </td>
+                <td>
+                    {% if d.5 == "Dipinjam" or d.5 == "Terlambat" %}
+                    <button class="btn btn-sm btn-edit"
+                            data-bs-toggle="modal"
+                            data-bs-target="#kembaliModal"
+                            data-id="{{ d.0 }}"
+                            data-nama="{{ d.1 }}">
+                        Kembalikan
+                    </button>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<!-- Modal Kembalikan -->
+<div class="modal fade" id="kembaliModal" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content bg-dark text-white">
+      <form method="POST" id="kembaliForm">
+        {% csrf_token %}
+        <div class="modal-header">
+          <h5 class="modal-title text-success">Konfirmasi Pengembalian</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+
+        <div class="modal-body">
+          <p id="kembaliText"></p>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
+          <button type="submit" class="btn btn-success">Ya, Kembalikan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+
+    // SEARCH
+    const searchInput = document.getElementById("searchPinjam");
+    searchInput.addEventListener("keyup", function() {
+        const value = this.value.toLowerCase();
+        const rows = document.querySelectorAll("#pinjamTable tbody tr");
+
+        rows.forEach(row => {
+            const nama = row.cells[0].textContent.toLowerCase();
+            row.style.display = nama.includes(value) ? "" : "none";
+        });
+    });
+
+    // FILTER STATUS
+    const filter = document.getElementById("filterStatus");
+    filter.addEventListener("change", function() {
+        const value = this.value;
+        const rows = document.querySelectorAll("#pinjamTable tbody tr");
+
+        rows.forEach(row => {
+            const status = row.cells[4].textContent.trim();
+            row.style.display = (value === "" || status === value) ? "" : "none";
+        });
+    });
+
+    // MODAL KEMBALI
+    const kembaliModal = document.getElementById('kembaliModal');
+
+    kembaliModal.addEventListener('show.bs.modal', function (event) {
+        const button = event.relatedTarget;
+        const id = button.getAttribute('data-id');
+        const nama = button.getAttribute('data-nama');
+
+        const text = document.getElementById('kembaliText');
+        const form = document.getElementById('kembaliForm');
+
+        text.textContent = "Yakin buku yang dipinjam oleh '" + nama + "' sudah dikembalikan?";
+        form.action = "/peminjaman/kembalikan/" + id + "/";
+    });
+
+});
+</script>
+
+{% endblock %}

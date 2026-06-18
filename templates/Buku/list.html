@@ -1,0 +1,108 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<h2 class="mb-4"> 𝐃𝐚𝐭𝐚 𝐁𝐮𝐤𝐮</h2>
+
+<a href="{% url 'buku_create' %}" class="btn btn-info btn-neon mb-4">
+    + Tambah Buku
+</a>
+
+<div class="card-neon p-4">
+    
+    <table class="table-neon w-100">
+        
+        <thead>
+            <tr>
+                <th>Judul</th>
+                <th>Pengarang</th>
+                <th>Kategori</th>
+                <th>Stok</th>
+                <th>Aksi</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for b in buku %}
+            <tr>
+                <td><strong>{{ b.1 }}</strong></td>
+                <td>{{ b.2 }}</td>
+                <td>
+                    <span class="badge bg-primary">
+                        {{ b.3 }}
+                    </span>
+                </td>
+                <td>
+                    {% if b.7 > 0 %}
+                        <span class="badge bg-success">{{ b.7 }}</span>
+                    {% else %}
+                        <span class="badge bg-danger">Habis</span>
+                    {% endif %}
+                </td>
+                <td>
+    <div class="aksi-buttons">
+        <a href="{% url 'buku_detail' b.0 %}" 
+           class="btn btn-sm btn-detail">Detail</a>
+
+        <a href="{% url 'buku_edit' b.0 %}" 
+           class="btn btn-sm btn-edit">Edit</a>
+
+        <button 
+            class="btn btn-sm btn-delete"
+            data-bs-toggle="modal"
+            data-bs-target="#deleteModal"
+            data-id="{{ b.0 }}"
+            data-judul="{{ b.1 }}">
+            Hapus
+        </button>
+    </div>
+</td>
+            </tr>
+            {% endfor %}
+            <!-- Modal Delete -->
+<div class="modal fade" id="deleteModal" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content bg-dark text-white">
+      <form method="POST" id="deleteForm">
+        {% csrf_token %}
+        <div class="modal-header">
+          <h5 class="modal-title text-danger">Konfirmasi Hapus</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+
+        <div class="modal-body">
+          <p id="deleteText"></p>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
+          <button type="submit" class="btn btn-danger">Ya, Hapus</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+            <script>
+document.addEventListener("DOMContentLoaded", function() {
+
+    var deleteModal = document.getElementById('deleteModal');
+
+    deleteModal.addEventListener('show.bs.modal', function (event) {
+        var button = event.relatedTarget;
+        var id = button.getAttribute('data-id');
+        var judul = button.getAttribute('data-judul');
+
+        var text = document.getElementById('deleteText');
+        var form = document.getElementById('deleteForm');
+
+        text.textContent = "Yakin ingin menghapus buku '" + judul + "' ?";
+        form.action = "{% url 'buku_delete' 0 %}".replace('0', id);
+    });
+
+});
+</script>
+        </tbody>
+    </table>
+    
+</div>
+
+{% endblock %}
+

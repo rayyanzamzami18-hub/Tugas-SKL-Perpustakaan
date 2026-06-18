@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<h3>Tambah Peminjaman</h3>
+
+<form method="POST">
+    {% csrf_token %}
+
+    <label>Siswa</label>
+    <select name="siswa" class="form-control mb-2">
+        {% for s in siswa %}
+        <option value="{{ s.0 }}">{{ s.1 }}</option>
+        {% endfor %}
+    </select>
+
+    <label>Buku</label>
+    <select name="buku" class="form-control mb-2">
+        {% for b in buku %}
+        <option value="{{ b.0 }}">{{ b.1 }}</option>
+        {% endfor %}
+    </select>
+
+    <input type="date" name="tanggal_pinjam" class="form-control mb-2">
+    <input type="date" name="jatuh_tempo" class="form-control mb-2">
+    <textarea name="keperluan" class="form-control mb-2" placeholder="Keperluan"></textarea>
+
+    <button class="btn btn-success">Simpan</button>
+</form>
+
+{% endblock %}

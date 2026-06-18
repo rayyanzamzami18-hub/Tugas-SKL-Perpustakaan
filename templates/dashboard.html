@@ -1,0 +1,104 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<h2 class="mb-4">𝐃𝐚𝐬𝐡𝐛𝐨𝐚𝐫𝐝</h2>
+
+<div class="row g-4 mb-5">
+
+    <div class="col-md-3">
+        <div class="card-neon">
+            <h6>Total Buku</h6>
+            <div class="stat-number">{{ total_buku }}</div>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card-neon">
+            <h6>Total User</h6>
+            <div class="stat-number">{{ total_siswa }}</div>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card-neon">
+            <h6>Sedang Dipinjam</h6>
+            <div class="stat-number">{{ dipinjam }}</div>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card-neon">
+            <h6>Terlambat</h6>
+            <div class="stat-number">{{ terlambat }}</div>
+        </div>
+    </div>
+
+</div>
+
+<div class="row">
+
+    <div class="col-md-6">
+        <div class="card-neon">
+            <h5>Status Transaksi</h5>
+            <canvas id="statusChart"></canvas>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card-neon">
+            <h5>Ringkasan Peminjaman</h5>
+            <canvas id="donutChart" style="max-height:200px;"></canvas>
+        </div>
+    </div>
+
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+
+    const dipinjam = Number("{{ dipinjam }}");
+    const dikembalikan = Number("{{ dikembalikan }}");
+    const terlambat = Number("{{ terlambat }}");
+
+    const statusCtx = document.getElementById('statusChart');
+
+    if (statusCtx) {
+        new Chart(statusCtx, {
+            type: 'bar',
+            data: {
+                labels: ['Dipinjam', 'Dikembalikan', 'Terlambat'],
+                datasets: [{
+                    data: [dipinjam, dikembalikan, terlambat],
+                    backgroundColor: [
+                        '#00f2ff',
+                        '#00ff99',
+                        '#ff3b3b'
+                    ]
+                }]
+            }
+        });
+    }
+
+    const donutCtx = document.getElementById('donutChart');
+
+    if (donutCtx) {
+        new Chart(donutCtx, {
+            type: 'doughnut',
+            data: {
+                labels: ['Dipinjam', 'Dikembalikan', 'Terlambat'],
+                datasets: [{
+                    data: [dipinjam, dikembalikan, terlambat],
+                    backgroundColor: [
+                        '#00f2ff',
+                        '#00ff99',
+                        '#ff3b3b'
+                    ]
+                }]
+            }
+        });
+    }
+
+});
+</script>
+
+{% endblock %}

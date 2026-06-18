@@ -1,0 +1,117 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<h2 class="mb-4"> 𝐃𝐚𝐭𝐚 𝐔𝐬𝐞𝐫</h2>
+
+<div class="d-flex justify-content-between mb-3">
+    <a href="{% url 'siswa_create' %}" class="btn btn-detail">
+        + Tambah User
+    </a>
+
+    <input type="text" id="searchUser" 
+           class="form-control w-25" 
+           placeholder="Cari nama...">
+</div>
+
+<div class="card-neon p-4">
+    <table class="table-neon w-100" id="userTable">
+        <thead>
+            <tr>
+                <th>Nama</th>
+                <th>Kelas</th>
+                <th>NIS</th>
+                <th>Status</th>
+                <th>Aksi</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for s in siswa %}
+            <tr>
+                <td>{{ s.1 }}</td>
+                <td>{{ s.2 }}</td>
+                <td>{{ s.3 }}</td>
+                <td>
+                    {% if s.4 %}
+                        <span class="badge badge-active">Aktif</span>
+                    {% else %}
+                        <span class="badge badge-nonaktif">Tidak Aktif</span>
+                    {% endif %}
+                </td>
+                <td>
+                    <div class="aksi-buttons">
+                        <a href="{% url 'siswa_edit' s.0 %}" 
+                           class="btn btn-sm btn-edit">Edit</a>
+
+                        <button class="btn btn-sm btn-delete"
+                                data-bs-toggle="modal"
+                                data-bs-target="#deleteModal"
+                                data-id="{{ s.0 }}"
+                                data-nama="{{ s.1 }}">
+                            Hapus
+                        </button>
+                    </div>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<!-- Modal Delete -->
+<div class="modal fade" id="deleteModal" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content bg-dark text-white">
+      <form method="POST" id="deleteForm">
+        {% csrf_token %}
+        <div class="modal-header">
+          <h5 class="modal-title text-danger">Konfirmasi Hapus</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+
+        <div class="modal-body">
+          <p id="deleteText"></p>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
+          <button type="submit" class="btn btn-danger">Ya, Hapus</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+
+    // SEARCH
+    const searchInput = document.getElementById("searchUser");
+    searchInput.addEventListener("keyup", function() {
+        const value = this.value.toLowerCase();
+        const rows = document.querySelectorAll("#userTable tbody tr");
+
+        rows.forEach(row => {
+            const nama = row.cells[0].textContent.toLowerCase();
+            row.style.display = nama.includes(value) ? "" : "none";
+        });
+    });
+
+    // DELETE MODAL
+    const deleteModal = document.getElementById('deleteModal');
+
+    deleteModal.addEventListener('show.bs.modal', function (event) {
+        const button = event.relatedTarget;
+        const id = button.getAttribute('data-id');
+        const nama = button.getAttribute('data-nama');
+
+        const text = document.getElementById('deleteText');
+        const form = document.getElementById('deleteForm');
+
+        text.textContent = "Yakin ingin menghapus user '" + nama + "' ?";
+        form.action = "/siswa/delete/" + id + "/";
+    });
+
+});
+</script>
+
+{% endblock %}

@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<h3>Edit Buku</h3>
+
+<form method="POST">
+    {% csrf_token %}
+
+    <input type="text" name="judul" value="{{ b.1 }}" class="form-control mb-2">
+    <input type="text" name="pengarang" value="{{ b.2 }}" class="form-control mb-2">
+
+    <select name="kategori" class="form-control mb-2">
+        <option {% if b.3 == "Novel" %}selected{% endif %}>Novel</option>
+        <option {% if b.3 == "Sejarah" %}selected{% endif %}>Sejarah</option>
+        <option {% if b.3 == "Pendidikan" %}selected{% endif %}>Pendidikan</option>
+    </select>
+
+    <input type="text" name="penerbit" value="{{ b.4 }}" class="form-control mb-2">
+    <input type="number" name="tahun" value="{{ b.5 }}" class="form-control mb-2">
+
+    <input type="text" name="rak" value="{{ b.6 }}" class="form-control mb-2">
+    <input type="number" name="stok" value="{{ b.7 }}" class="form-control mb-2">
+
+    <textarea name="deskripsi" class="form-control mb-2">{{ b.8 }}</textarea>
+
+    <button class="btn btn-success">Update</button>
+</form>
+
+{% endblock %}

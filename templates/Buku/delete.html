@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<div class="card p-4">
+    <h4 class="text-danger">Konfirmasi Hapus</h4>
+    <hr>
+
+    <p>
+        Apakah Anda yakin ingin menghapus buku 
+        <strong>"{{ b.1 }}"</strong> dari perpustakaan?
+    </p>
+
+    <form method="POST">
+        {% csrf_token %}
+        <button class="btn btn-danger">Ya, Hapus</button>
+        <a href="{% url 'Buku_list' %}" class="btn btn-secondary">Batal</a>
+    </form>
+</div>
+
+<div class="modal fade" id="deleteModal" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content bg-dark text-white">
+      <form method="POST" id="deleteForm">
+        {% csrf_token %}
+        <div class="modal-header">
+          <h5 class="modal-title text-danger">Konfirmasi Hapus</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+
+        <div class="modal-body">
+          <p id="deleteText"></p>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
+          <button type="submit" class="btn btn-danger">Ya, Hapus</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+{% endblock %}

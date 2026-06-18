@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<h3>Tambah Siswa</h3>
+
+<form method="POST">
+    {% csrf_token %}
+
+    <input type="text" name="nama" placeholder="Nama" class="form-control mb-2" required>
+    <input type="text" name="kelas" placeholder="Kelas" class="form-control mb-2" required>
+    <input type="text" name="nis" placeholder="NIS" class="form-control mb-2" required>
+
+    <div class="form-check mb-3">
+        <input type="checkbox" name="is_active" class="form-check-input">
+        <label class="form-check-label">Aktif</label>
+    </div>
+
+    <button class="btn btn-success">Simpan</button>
+</form>
+
+{% endblock %}
